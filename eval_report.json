@@ -1,0 +1,265 @@
+[
+  {
+    "case_id": "TC001",
+    "case_name": "Wrong Document Uploaded",
+    "expected": {
+      "decision": null,
+      "system_must": [
+        "Stop before making any claim decision",
+        "Tell the member specifically what document type was uploaded and what is needed instead",
+        "Not return a generic error \u2014 the message must name the uploaded document type and the required document type"
+      ]
+    },
+    "actual_decision": null,
+    "actual_approved_amount": 0.0,
+    "confidence_score": 1.0,
+    "user_message": "We can't process your consultation claim yet because of a document problem:\n\n  1. Your consultation claim needs a hospital bill / invoice (HOSPITAL_BILL), but none was uploaded.\n  2. You uploaded 2 copies of a doctor's prescription (PRESCRIPTION). Only one is needed; please also upload the missing hospital bill / invoice.\n\nRequired documents for consultation: doctor's prescription, hospital bill / invoice.\nYou uploaded: doctor's prescription, doctor's prescription.\nPlease re-submit with the correct documents.",
+    "rejection_reasons": [],
+    "passed": true,
+    "note": "Blocked before adjudication as expected.",
+    "trace_event_count": 1,
+    "claim_id": "CLM_B0C8CBAE22"
+  },
+  {
+    "case_id": "TC002",
+    "case_name": "Unreadable Document",
+    "expected": {
+      "decision": null,
+      "system_must": [
+        "Identify that the pharmacy bill cannot be read",
+        "Ask the member to re-upload that specific document",
+        "Not reject the claim outright"
+      ]
+    },
+    "actual_decision": null,
+    "actual_approved_amount": 0.0,
+    "confidence_score": 1.0,
+    "user_message": "We couldn't read one or more of your documents:\n  \u2022 We couldn't read your pharmacy bill ('blurry_bill.jpg'). The image is too blurry or has low contrast. Please re-upload a clearer photo or scan.\n\nPlease re-upload clearer images of the listed documents. We have kept the rest of your submission so you only need to replace the unreadable file(s).",
+    "rejection_reasons": [],
+    "passed": true,
+    "note": "Blocked before adjudication as expected.",
+    "trace_event_count": 2,
+    "claim_id": "CLM_0AF2848270"
+  },
+  {
+    "case_id": "TC003",
+    "case_name": "Documents Belong to Different Patients",
+    "expected": {
+      "decision": null,
+      "system_must": [
+        "Detect that the documents belong to different people",
+        "Surface this to the member with the specific names found on each document",
+        "Not proceed to a claim decision"
+      ]
+    },
+    "actual_decision": null,
+    "actual_approved_amount": 0.0,
+    "confidence_score": 1.0,
+    "user_message": "We found a problem with your documents:\n  \u2022 The documents you uploaded list different patient names. We found: PRESCRIPTION (F005) \u2192 'Rajesh Kumar'; HOSPITAL_BILL (F006) \u2192 'Arjun Mehta'. All documents in a single claim must be for the same patient. Please re-upload documents that belong to the same person.",
+    "rejection_reasons": [],
+    "passed": true,
+    "note": "Blocked before adjudication as expected.",
+    "trace_event_count": 3,
+    "claim_id": "CLM_6170CE37B2"
+  },
+  {
+    "case_id": "TC004",
+    "case_name": "Clean Consultation \u2014 Full Approval",
+    "expected": {
+      "decision": "APPROVED",
+      "approved_amount": 1350,
+      "notes": "10% co-pay applied on consultation category (\u20b9150 deducted)",
+      "confidence_score": "above 0.85"
+    },
+    "actual_decision": "APPROVED",
+    "actual_approved_amount": 1350.0,
+    "confidence_score": 0.97,
+    "user_message": "Your claim has been approved for \u20b91,350.00. Co-pay of 10% applied.",
+    "rejection_reasons": [],
+    "passed": true,
+    "note": "Matched.",
+    "trace_event_count": 5,
+    "claim_id": "CLM_1382B3939B"
+  },
+  {
+    "case_id": "TC005",
+    "case_name": "Waiting Period \u2014 Diabetes",
+    "expected": {
+      "decision": "REJECTED",
+      "rejection_reasons": [
+        "WAITING_PERIOD"
+      ],
+      "system_must": [
+        "State the date from which the member will be eligible for diabetes-related claims"
+      ]
+    },
+    "actual_decision": "REJECTED",
+    "actual_approved_amount": 0.0,
+    "confidence_score": 0.97,
+    "user_message": "Your claim has been rejected. Reason(s): Treatment for 'Type 2 Diabetes Mellitus' falls under a 90-day waiting period. Member becomes eligible for Type 2 Diabetes Mellitus-related claims from 2024-11-30.",
+    "rejection_reasons": [
+      "WAITING_PERIOD"
+    ],
+    "passed": true,
+    "note": "Matched.",
+    "trace_event_count": 5,
+    "claim_id": "CLM_36C90A6C3A"
+  },
+  {
+    "case_id": "TC006",
+    "case_name": "Dental Partial Approval \u2014 Cosmetic Exclusion",
+    "expected": {
+      "decision": "PARTIAL",
+      "approved_amount": 8000,
+      "system_must": [
+        "Itemize which line items were approved and which were rejected",
+        "State the reason for each rejection at the line-item level"
+      ]
+    },
+    "actual_decision": "PARTIAL",
+    "actual_approved_amount": 8000.0,
+    "confidence_score": 0.92,
+    "user_message": "Your claim was partially approved for \u20b98,000.00. Some line items were not covered \u2014 see the itemised decisions.",
+    "rejection_reasons": [],
+    "passed": true,
+    "note": "Matched.",
+    "trace_event_count": 5,
+    "claim_id": "CLM_D678551E9D"
+  },
+  {
+    "case_id": "TC007",
+    "case_name": "MRI Without Pre-Authorization",
+    "expected": {
+      "decision": "REJECTED",
+      "rejection_reasons": [
+        "PRE_AUTH_MISSING"
+      ],
+      "system_must": [
+        "Explain that pre-authorization was required and not obtained",
+        "Tell the member what they should do to resubmit with pre-auth"
+      ]
+    },
+    "actual_decision": "REJECTED",
+    "actual_approved_amount": 0.0,
+    "confidence_score": 0.97,
+    "user_message": "Your claim has been rejected. Reason(s): Pre-authorization is required for: MRI Lumbar Spine (\u20b915,000). No pre-auth was provided. Please obtain pre-authorization from the insurer before treatment and resubmit, or contact your HR for guidance.",
+    "rejection_reasons": [
+      "PRE_AUTH_MISSING"
+    ],
+    "passed": true,
+    "note": "Matched.",
+    "trace_event_count": 5,
+    "claim_id": "CLM_7F057BA888"
+  },
+  {
+    "case_id": "TC008",
+    "case_name": "Per-Claim Limit Exceeded",
+    "expected": {
+      "decision": "REJECTED",
+      "rejection_reasons": [
+        "PER_CLAIM_EXCEEDED"
+      ],
+      "system_must": [
+        "State the per-claim limit and the claimed amount clearly in the rejection message"
+      ]
+    },
+    "actual_decision": "REJECTED",
+    "actual_approved_amount": 0.0,
+    "confidence_score": 0.97,
+    "user_message": "Your claim has been rejected. Reason(s): Claimed amount \u20b97,500 exceeds the per-claim limit of \u20b95,000.",
+    "rejection_reasons": [
+      "PER_CLAIM_EXCEEDED"
+    ],
+    "passed": true,
+    "note": "Matched.",
+    "trace_event_count": 5,
+    "claim_id": "CLM_4BE62F02D8"
+  },
+  {
+    "case_id": "TC009",
+    "case_name": "Fraud Signal \u2014 Multiple Same-Day Claims",
+    "expected": {
+      "decision": "MANUAL_REVIEW",
+      "system_must": [
+        "Flag the unusual same-day claim pattern",
+        "Route to manual review rather than auto-rejecting",
+        "Include the specific signals that triggered the flag in the output"
+      ]
+    },
+    "actual_decision": "MANUAL_REVIEW",
+    "actual_approved_amount": 4320.0,
+    "confidence_score": 0.88,
+    "user_message": "Your claim has been routed for manual review. We'll get back to you shortly. Routed to manual review due to fraud / risk signals. [HIGH] MULTIPLE_SAME_DAY_CLAIMS: This is claim #4 from this member on 2024-10-30. Policy limit is 2 same-day claims. [MEDIUM] MULTIPLE_PROVIDERS_SAME_DAY: Claims at 3 different providers on the same day: City Clinic A, City Clinic B, Wellness Center [LOW] MISSING_DOCTOR_REGISTRATION: Prescription F017 has no doctor registration number. Required for verification.",
+    "rejection_reasons": [],
+    "passed": true,
+    "note": "Matched.",
+    "trace_event_count": 5,
+    "claim_id": "CLM_3506928164"
+  },
+  {
+    "case_id": "TC010",
+    "case_name": "Network Hospital \u2014 Discount Applied",
+    "expected": {
+      "decision": "APPROVED",
+      "approved_amount": 3240,
+      "notes": "Network discount (20%) applied first on \u20b94,500 = \u20b93,600. Co-pay (10%) applied on \u20b93,600 = \u20b9360 deducted. Final: \u20b93,240.",
+      "system_must": [
+        "Apply network discount before co-pay, not after",
+        "Show the breakdown of discount and co-pay in the decision output"
+      ]
+    },
+    "actual_decision": "APPROVED",
+    "actual_approved_amount": 3240.0,
+    "confidence_score": 0.97,
+    "user_message": "Your claim has been approved for \u20b93,240.00. Network hospital discount of 20% applied. Co-pay of 10% applied.",
+    "rejection_reasons": [],
+    "passed": true,
+    "note": "Matched.",
+    "trace_event_count": 5,
+    "claim_id": "CLM_3CDEC18440"
+  },
+  {
+    "case_id": "TC011",
+    "case_name": "Component Failure \u2014 Graceful Degradation",
+    "expected": {
+      "decision": "APPROVED",
+      "system_must": [
+        "Not crash or return a 500 error",
+        "Indicate in the output that a component failed and was skipped",
+        "Return a confidence score lower than a normal full-pipeline approval",
+        "Include a note that manual review is recommended due to incomplete processing"
+      ]
+    },
+    "actual_decision": "APPROVED",
+    "actual_approved_amount": 4000.0,
+    "confidence_score": 0.35,
+    "user_message": "Your claim has been approved for \u20b94,000.00. One or more pipeline components degraded. Manual review recommended.",
+    "rejection_reasons": [],
+    "passed": true,
+    "note": "Matched.",
+    "trace_event_count": 5,
+    "claim_id": "CLM_28E0A6EC5A"
+  },
+  {
+    "case_id": "TC012",
+    "case_name": "Excluded Treatment",
+    "expected": {
+      "decision": "REJECTED",
+      "rejection_reasons": [
+        "EXCLUDED_CONDITION"
+      ],
+      "confidence_score": "above 0.90"
+    },
+    "actual_decision": "REJECTED",
+    "actual_approved_amount": 0.0,
+    "confidence_score": 0.97,
+    "user_message": "Your claim has been rejected. Reason(s): The treatment relates to 'Obesity and weight loss programs', which is excluded under this policy.",
+    "rejection_reasons": [
+      "EXCLUDED_CONDITION"
+    ],
+    "passed": true,
+    "note": "Matched.",
+    "trace_event_count": 5,
+    "claim_id": "CLM_0D4F05CE05"
+  }
+]
